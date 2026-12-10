@@ -10,6 +10,7 @@ import ReaderTools from '@/components/ReaderTools'
 import { LocaleDate, T } from '@/components/I18n'
 import JsonLd from '@/components/JsonLd'
 import { absAsset, absUrl, asset } from '@/lib/url'
+import { READING } from '@/components/PageHeader'
 
 const site = getSite()
 
@@ -56,7 +57,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
   const collection = w.collection ? getCollections().find(c => c.slug === w.collection) : undefined
 
   return (
-    <article className="max-w-2xl">
+    <article>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'Article',
@@ -126,7 +127,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
 
         <div className="mb-6" dir="ltr"><ReaderTools title={w.title} text={w.description} /></div>
 
-        <div className={`prose writing reader max-w-none ${genre === 'poem' ? 'stanzas' : ''}`}>
+        <div className={`prose writing reader ${READING} ${genre === 'poem' ? 'stanzas' : ''}`}>
           <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
             {w.content}
           </ReactMarkdown>

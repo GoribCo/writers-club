@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import EventCard from './EventCard'
 import { T } from './I18n'
 import type { EventItem } from '@/lib/types'
+import { READING } from './PageHeader'
 
 /** Upcoming vs past is decided in the browser (static site). */
 export default function EventList({ events }: { events: EventItem[] }) {
@@ -15,7 +16,7 @@ export default function EventList({ events }: { events: EventItem[] }) {
   const list = (es: EventItem[], first = false) => es.map((e, i) => (
     <div key={e.slug} id={e.slug}>
       <EventCard e={e} highlight={first && i === 0} />
-      {e.body && <div dir="auto" className="prose max-w-none px-5 pt-3 text-sm"><ReactMarkdown>{e.body}</ReactMarkdown></div>}
+      {e.body && <div dir="auto" className={`prose ${READING} px-5 pt-3 text-sm`}><ReactMarkdown>{e.body}</ReactMarkdown></div>}
     </div>
   ))
   return (

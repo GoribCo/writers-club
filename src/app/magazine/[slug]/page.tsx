@@ -6,6 +6,7 @@ import { getIssues } from '@/lib/content'
 import { asset } from '@/lib/url'
 import { LocaleDate, T } from '@/components/I18n'
 import PageHeader from '@/components/PageHeader'
+import { READING } from '@/components/PageHeader'
 
 export const dynamicParams = false
 
@@ -44,7 +45,7 @@ export default async function IssuePage({ params }: { params: Promise<{ slug: st
       {/* Most phone browsers cannot show a PDF inside a page, so the inline reader is for tablets/desktops */}
       <iframe src={`${pdf}#view=FitH`} title={i.title} className="hidden sm:block h-[85dvh] w-full rounded-2xl border border-gray-200 dark:border-gray-800 bg-white" />
       <p className="sm:hidden text-sm text-gray-500 dark:text-gray-400"><T k="magazine.phoneHint" /></p>
-      {i.body && <div dir="auto" className="prose max-w-none"><ReactMarkdown>{i.body}</ReactMarkdown></div>}
+      {i.body && <div dir="auto" className={`prose ${READING}`}><ReactMarkdown>{i.body}</ReactMarkdown></div>}
     </div>
   )
 }

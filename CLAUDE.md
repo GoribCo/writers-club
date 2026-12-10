@@ -131,7 +131,7 @@ All route `generateStaticParams` are data-driven, with `dynamicParams = false`.
 ## Page layout
 
 - Every page starts with `<PageHeader title kicker? intro? />` (`components/PageHeader.tsx`): same title size, position and spacing everywhere. Banner pages (home, author, collection) keep their own hero instead.
-- Pages use the full content column (no centred `max-w-* mx-auto` wrappers). Long text is capped with `READING` (max-w-2xl), left-aligned, so it lines up with the title. Card grids: `grid gap-5 sm:grid-cols-2 lg:grid-cols-3`.
+- Pages use the full content column (no centred `max-w-* mx-auto` wrappers). Only running text (`.prose` paragraphs, a writing's body) is capped with `READING` (max-w-2xl), left-aligned; cards, lists, accordions, forms and grids are full width. Card grids: `grid gap-5 sm:grid-cols-2 lg:grid-cols-3`.
 
 ## Settings (top-right palette button)
 

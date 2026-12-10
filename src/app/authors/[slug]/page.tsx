@@ -9,6 +9,7 @@ import WritingCard from '@/components/WritingCard'
 import JsonLd from '@/components/JsonLd'
 import { T } from '@/components/I18n'
 import { absAsset, absUrl } from '@/lib/url'
+import { READING } from '@/components/PageHeader'
 
 const site = getSite()
 
@@ -108,7 +109,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           {a.about && (
             <section className={`${card} p-6 sm:p-8`}>
               <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-white"><T k="author.about" /></h2>
-              <div dir="auto" className="prose writing max-w-none text-gray-700 dark:text-gray-300">
+              <div dir="auto" className={`prose writing ${READING} text-gray-700 dark:text-gray-300`}>
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{a.about}</ReactMarkdown>
               </div>
             </section>

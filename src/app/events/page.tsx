@@ -24,8 +24,7 @@ export default function EventsPage() {
         url: absUrl(`/events/#${e.slug}`),
       }))} />
       <PageHeader title={<T k="events.title" />} intro={<T k="events.intro" />} />
-      {/* Event cards read best at a text width */}
-      <div className="max-w-3xl"><EventList events={events} /></div>
+      <EventList events={events} />
     </div>
   )
 }

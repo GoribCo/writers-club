@@ -36,9 +36,10 @@ export function markdownPage(slug: string, Extra?: (() => React.ReactNode) | nul
       return (
         <div>
         <PageHeader title={p.title} intro={p.description} />
-        <div className={READING}>
+        {/* Full width; only running text is capped at READING */}
+        <div>
           {faq ? <>
-            {faq.intro.trim() && <div className="prose max-w-none mb-6">{md(faq.intro)}</div>}
+            {faq.intro.trim() && <div className={`prose ${READING} mb-6`}>{md(faq.intro)}</div>}
             {faqData && <JsonLd data={{
               '@context': 'https://schema.org', '@type': 'FAQPage',
               mainEntity: faq.items.map(i => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
@@ -50,11 +51,11 @@ export function markdownPage(slug: string, Extra?: (() => React.ReactNode) | nul
                     <span dir="auto" className="flex-1">{i.q}</span>
                     <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 transition-transform duration-300 group-open:rotate-45 group-open:bg-indigo-600 group-open:text-white">+</span>
                   </summary>
-                  <div dir="auto" className="prose max-w-none px-5 pb-1">{md(i.a)}</div>
+                  <div dir="auto" className={`prose ${READING} px-5 pb-1`}>{md(i.a)}</div>
                 </details>
               ))}
             </div>
-          </> : <div className="prose max-w-none">{md(p.body)}</div>}
+          </> : <div className={`prose ${READING}`}>{md(p.body)}</div>}
         </div>
         {Extra && <div className="mt-10"><Extra /></div>}
         </div>

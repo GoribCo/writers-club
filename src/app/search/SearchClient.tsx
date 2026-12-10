@@ -33,7 +33,7 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
         placeholder={t('search.placeholder')}
         aria-label={t('search.title')}
         autoFocus
-        className="w-full max-w-2xl px-4 py-3 mb-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="w-full px-4 py-3 mb-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
       {authorHits.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-3">
