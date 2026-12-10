@@ -42,6 +42,8 @@
   },
   "feed.title": "Writings",
   "feed.all": "All",
+  "feed.empty": "Nothing matches these filters yet.",
+  "feed.clear": "Clear filters",
   "feed.contentTypes": "Content types",
   "card.featured": "Featured",
   "card.min": "{n} min",

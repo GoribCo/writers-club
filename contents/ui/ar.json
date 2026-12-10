@@ -44,6 +44,8 @@
   },
   "feed.title": "الكتابات",
   "feed.all": "الكل",
+  "feed.empty": "لا يوجد شيء يطابق هذه الفلاتر بعد.",
+  "feed.clear": "مسح الفلاتر",
   "feed.contentTypes": "أنواع المحتوى",
   "card.featured": "مميّز",
   "card.min": "{n} د",

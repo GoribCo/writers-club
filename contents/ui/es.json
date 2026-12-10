@@ -42,6 +42,8 @@
   },
   "feed.title": "Textos",
   "feed.all": "Todo",
+  "feed.empty": "Todavía no hay nada con estos filtros.",
+  "feed.clear": "Quitar filtros",
   "feed.contentTypes": "Tipos de texto",
   "card.featured": "Destacado",
   "card.min": "{n} min",

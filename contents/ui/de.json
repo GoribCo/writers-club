@@ -42,6 +42,8 @@
   },
   "feed.title": "Texte",
   "feed.all": "Alle",
+  "feed.empty": "Für diese Filter gibt es noch nichts.",
+  "feed.clear": "Filter zurücksetzen",
   "feed.contentTypes": "Textarten",
   "card.featured": "Empfohlen",
   "card.min": "{n} Min.",

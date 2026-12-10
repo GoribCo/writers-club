@@ -41,6 +41,8 @@
   },
   "feed.title": "লেখা",
   "feed.all": "সব",
+  "feed.empty": "এই ফিল্টারে এখনো কিছু নেই।",
+  "feed.clear": "ফিল্টার মুছুন",
   "feed.contentTypes": "লেখার ধরন",
   "card.featured": "নির্বাচিত",
   "card.min": "{n} মিনিট",

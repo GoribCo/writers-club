@@ -1,16 +1,61 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import WritingCard from './WritingCard'
 import { useI18n } from './I18n'
 import type { Genre, Language, Writing } from '@/lib/types'
 
 type Item = { writing: Writing; langs: string[] }
+type Country = { slug: string; name: string; flag: string }
 
-/** Content-type menu (All / Stories / Poems …) + filtered feed. Featured = newest of the selection. */
-export default function HomeFeed({ items, genres, languages }: { items: Item[]; genres: Genre[]; languages: Language[] }) {
+/**
+ * Content-type menu (All / Stories / Poems …) + filtered feed. Featured = newest of the selection.
+ * With `filters` (the /posts/ page) there are also Language and Country filters; all three combine
+ * and are kept in the address (?genre=&lang=&country=) so a filtered list can be shared or reloaded.
+ * `filters.all` = every language version (one item per file): a language filter shows that language's version.
+ */
+export default function HomeFeed({ items, genres, languages, filters }: {
+  items: Item[]; genres: Genre[]; languages: Language[]
+  filters?: { all: Item[]; countries: Country[] }
+}) {
   const [genre, setGenre] = useState('')
+  const [lang, setLang] = useState('')
+  const [country, setCountry] = useState('')
   const { locale, t } = useI18n()
+  const byCode = Object.fromEntries(languages.map(l => [l.code, l]))
+
+  // Filters ⇄ address bar (only on the page that has filters)
+  const synced = useRef(false)
+  useEffect(() => {
+    if (!filters) return
+    const q = new URLSearchParams(location.search)
+    const pick = (v: string | null, ok: (v: string) => boolean) => (v && ok(v) ? v : '')
+    setGenre(pick(q.get('genre'), v => genres.some(g => g.slug === v)))
+    setLang(pick(q.get('lang'), v => languages.some(l => l.code === v)))
+    setCountry(pick(q.get('country'), v => filters.countries.some(c => c.slug === v)))
+    synced.current = true
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- read once on arrival
+  useEffect(() => {
+    if (!filters || !synced.current) return
+    const q = new URLSearchParams()
+    if (genre) q.set('genre', genre)
+    if (lang) q.set('lang', lang)
+    if (country) q.set('country', country)
+    const url = location.pathname + (q.size ? `?${q}` : '')
+    if (url !== location.pathname + location.search) history.replaceState(history.state, '', url)
+  }, [filters, genre, lang, country])
+
+  // A language filter switches to that language's versions; otherwise one card per writing
+  const pool = (code = lang) => (code && filters ? filters.all.filter(i => i.writing.lang === code) : items)
+  const fits = (i: Item, g = genre, c = country) => (!g || i.writing.genre === g) && (!c || i.writing.countrySlug === c)
+  const shown = pool().filter(i => fits(i))
+  const [first, ...rest] = shown
+  const active = !!(genre || lang || country)
+
+  // Each count answers "how many would I see if I picked this", given the other filters
+  const tabs = [{ slug: '', label: t('feed.all'), icon: '✨', count: pool().filter(i => fits(i, '')).length },
+    ...genres.map(g => ({ ...g, label: g.names?.[locale] ?? g.label, count: pool().filter(i => fits(i, g.slug)).length }))]
+
   // Sliding pill behind the active tab. Until measured (server HTML, first paint) the active tab paints its own background.
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
@@ -22,20 +67,57 @@ export default function HomeFeed({ items, genres, languages }: { items: Item[]; 
     measure()
     addEventListener('resize', measure)
     return () => removeEventListener('resize', measure)
-  }, [genre, locale])
-  const byCode = Object.fromEntries(languages.map(l => [l.code, l]))
-  const shown = genre ? items.filter(i => i.writing.genre === genre) : items
-  const [first, ...rest] = shown
-  // Count the merged feed items, not per-language files, so tab numbers match what is shown
-  const tabs = [{ slug: '', label: t('feed.all'), icon: '✨', count: items.length },
-    ...genres.map(g => ({ ...g, label: g.names?.[locale] ?? g.label, count: items.filter(i => i.writing.genre === g.slug).length }))]
+  }, [genre, locale, lang, country]) // counts change the tab widths
+
+  // On the filter page, a card's flags and country set the filters (and bring the list top into view)
+  const top = useRef<HTMLElement>(null)
+  const refilter = (set: () => void) => { set(); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const card = (i: Item, featured = false) => (
     <WritingCard key={i.writing.url} writing={i.writing} featured={featured}
-      languages={i.langs.map(c => byCode[c]).filter(Boolean)} />
+      languages={i.langs.map(c => byCode[c]).filter(Boolean)}
+      onLanguage={filters ? code => refilter(() => setLang(code)) : undefined}
+      onCountry={filters ? slug => refilter(() => setCountry(slug)) : undefined} />
   )
+  // `none`: picking it would show nothing (given the other filters), so it is dimmed
+  const chip = (on: boolean, none = false) =>
+    `flex items-center gap-1.5 rounded-full px-3 py-1 transition-[color,background-color,box-shadow,scale] duration-200 active:scale-95 ${
+      on
+        ? 'bg-indigo-600 text-white ring-1 ring-indigo-600 shadow-md shadow-indigo-600/25'
+        : `ring-1 ring-gray-200 dark:ring-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 ${none ? 'opacity-40' : ''}`
+    }`
+  const count = (n: number, on: boolean) => <span className={`text-xs ${on ? 'opacity-75' : 'text-gray-400'}`}>{n}</span>
 
   return (
-    <section aria-labelledby="feed-title">
+    <section ref={top} aria-labelledby="feed-title" className="scroll-mt-20">
+      {filters && (
+        <div className="mb-6 space-y-3 text-sm">
+          <div role="group" aria-label={t('nav.languages')} className="flex flex-wrap items-center gap-2">
+            <span className="text-gray-500 dark:text-gray-400">{t('nav.languages')}:</span>
+            <button aria-pressed={!lang} onClick={() => setLang('')} className={chip(!lang)}>{t('feed.all')}</button>
+            {languages.map(l => {
+              const n = pool(l.code).filter(i => fits(i)).length
+              return (
+                <button key={l.code} lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(lang === l.code ? '' : l.code)} className={chip(lang === l.code, n === 0)}>
+                  <span aria-hidden>{l.flag}</span>{l.nativeName}{count(n, lang === l.code)}
+                </button>
+              )
+            })}
+          </div>
+          <div role="group" aria-label={t('countries.title')} className="flex flex-wrap items-center gap-2">
+            <span className="text-gray-500 dark:text-gray-400">{t('countries.title')}:</span>
+            <button aria-pressed={!country} onClick={() => setCountry('')} className={chip(!country)}>{t('feed.all')}</button>
+            {filters.countries.map(c => {
+              const n = pool().filter(i => fits(i, genre, c.slug)).length
+              return (
+                <button key={c.slug} aria-pressed={country === c.slug} onClick={() => setCountry(country === c.slug ? '' : c.slug)} className={chip(country === c.slug, n === 0)}>
+                  <span aria-hidden>{c.flag}</span>{c.name}{count(n, country === c.slug)}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mb-6 bg-gray-50/90 dark:bg-slate-900/90 backdrop-blur-md">
         <h2 id="feed-title" className="sr-only">{t('feed.title')}</h2>
         <div role="tablist" aria-label={t('feed.contentTypes')} className="relative flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -63,10 +145,21 @@ export default function HomeFeed({ items, genres, languages }: { items: Item[]; 
         </div>
       </div>
 
-      {/* Keyed by genre: switching tabs re-mounts the feed, which fades it in */}
-      <div key={genre} className="page-enter">
+      {/* Keyed by the filters: any change re-mounts the feed, which fades it in */}
+      <div key={`${genre}|${lang}|${country}`} className="page-enter">
         {first && <div className="mb-6">{card(first, true)}</div>}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rest.map(i => card(i))}</div>
+        {!first && (
+          <div className="rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-700 px-6 py-12 text-center">
+            <p className="text-gray-500 dark:text-gray-400">{t('feed.empty')}</p>
+            {active && (
+              <button onClick={() => { setGenre(''); setLang(''); setCountry('') }}
+                className="mt-4 rounded-full bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 active:scale-95 transition">
+                {t('feed.clear')}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )
