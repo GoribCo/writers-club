@@ -83,6 +83,7 @@
   "events.past": "Vergangen",
   "events.none": "Noch keine Treffen geplant — schau bald wieder vorbei.",
   "events.next": "Nächstes Treffen",
+  "events.now": "Läuft gerade",
   "collections.title": "Sammlungen",
   "collection.label": "Sammlung",
   "tag.theme": "Thema",

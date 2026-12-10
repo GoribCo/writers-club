@@ -85,7 +85,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
       </nav>
 
       {translations.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2 mb-6">
+        <div className="stagger-pop flex flex-wrap items-center gap-2 mb-6">
           <span className="text-xs text-gray-400"><T k="writing.alsoIn" /></span>
           {translations.map(l => (
             <Link
@@ -94,7 +94,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
               lang={l.code}
               hrefLang={l.code}
               aria-current={l.code === lang ? 'page' : undefined}
-              className={`px-3 py-1 rounded-full text-sm border transition-colors ${
+              className={`px-3 py-1 rounded-full text-sm border transition-[color,background-color,border-color,scale] active:scale-95 ${
                 l.code === lang
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-400'
@@ -107,8 +107,8 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
       )}
 
       <div lang={lang} dir={language.dir ?? 'ltr'}>
-        <header className="mb-6">
-          {w.cover && <img src={asset(w.cover)} alt="" className="mb-6 w-full aspect-[2/1] object-cover rounded-3xl" />}
+        <header className="stagger mb-6">
+          {w.cover && <div className="mb-6 overflow-hidden rounded-3xl"><img src={asset(w.cover)} alt="" className="settle w-full aspect-[2/1] object-cover" /></div>}
           {collection && (
             <Link href={`/collections/${collection.slug}/`} className="mb-2 inline-block text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 hover:underline">
               {collection.title}
@@ -126,7 +126,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
 
         <div className="mb-6" dir="ltr"><ReaderTools title={w.title} text={w.description} /></div>
 
-        <div className="prose writing reader max-w-none">
+        <div className={`prose writing reader max-w-none ${genre === 'poem' ? 'stanzas' : ''}`}>
           <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]}>
             {w.content}
           </ReactMarkdown>

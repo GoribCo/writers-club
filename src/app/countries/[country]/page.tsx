@@ -30,7 +30,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
     <div className="max-w-5xl mx-auto">
       <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400"><T k="countries.title" /></p>
       <h1 className="mb-4 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-        <span aria-hidden>{c.flag}</span><T k="country.writingsFrom" country={c.name} />
+        <span aria-hidden className="pop-in inline-block">{c.flag}</span><T k="country.writingsFrom" country={c.name} />
       </h1>
       <div className="mb-8 flex flex-wrap gap-3">
         {c.authors.map(a => (

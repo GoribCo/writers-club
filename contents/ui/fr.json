@@ -83,6 +83,7 @@
   "events.past": "Passés",
   "events.none": "Aucune rencontre prévue pour l'instant — revenez bientôt.",
   "events.next": "Prochaine rencontre",
+  "events.now": "En cours",
   "collections.title": "Collections",
   "collection.label": "Collection",
   "tag.theme": "Thème",

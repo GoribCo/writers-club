@@ -78,6 +78,7 @@
   "events.past": "過去のイベント",
   "events.none": "まだ予定はありません。また見に来てください。",
   "events.next": "次回の集まり",
+  "events.now": "開催中",
   "collections.title": "コレクション",
   "collection.label": "コレクション",
   "tag.theme": "テーマ",

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import SettingsMenu from './SettingsMenu'
 import { useI18n, useLanguageName } from './I18n'
@@ -15,7 +15,7 @@ function useSegments() {
 }
 
 const pill = (active: boolean) =>
-  `shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+  `shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,scale] active:scale-95 ${
     active
       ? 'bg-indigo-600 text-white'
       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -71,7 +71,30 @@ function MenuList({ languages, postCount, onPick, tiles }: { languages: Language
   const postsActive = usePostsActive(languages)
   const active = (href: string) => (href === '/' ? pathname === '/' : href === '/posts/' ? postsActive : pathname.startsWith(href))
   const groups = MENU.map(g => g.filter(([href]) => !tiles || !IN_BOTTOM_BAR.includes(href))).filter(g => g.length)
-  return <>
+  const activeHref = groups.flat().find(([href]) => active(href))?.[0]
+
+  // Sidebar only: a highlight that slides to the active item. Until measured, the active item paints its own background.
+  const box = useRef<HTMLDivElement>(null)
+  const links = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const [mark, setMark] = useState<{ top: number; height: number } | null>(null)
+  useLayoutEffect(() => {
+    if (tiles || !box.current) return
+    const measure = () => {
+      const el = activeHref ? links.current[activeHref] : null
+      setMark(el ? { top: el.offsetTop, height: el.offsetHeight } : null)
+    }
+    measure()
+    const ro = new ResizeObserver(measure) // font size / site language changes move the items
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [tiles, activeHref])
+  const slid = !tiles && mark !== null
+
+  return <div ref={box} className="relative">
+    {slid && mark && (
+      <span aria-hidden style={{ top: mark.top, height: mark.height }}
+        className="absolute inset-x-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 transition-[top,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+    )}
     {tiles && (
       <Link href="/search/" onClick={onPick} className="mb-4 flex items-center gap-3 rounded-2xl bg-gray-100 dark:bg-gray-800 px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>{icons.search}</svg>
@@ -83,14 +106,15 @@ function MenuList({ languages, postCount, onPick, tiles }: { languages: Language
       {group.map(([href, icon, key]) => (
         <Link
           key={href}
+          ref={el => { links.current[href] = el }}
           href={href}
           onClick={onPick}
           aria-current={active(href) ? 'page' : undefined}
           className={`${tiles
             ? 'flex flex-col items-center gap-1 rounded-2xl px-1 py-3 text-xs text-center'
-            : 'flex items-center gap-3 px-3 py-2 rounded-xl text-sm'} font-medium transition-colors ${
+            : 'relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm'} font-medium transition-colors ${
             active(href)
-              ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+              ? `text-indigo-600 dark:text-indigo-400 ${slid ? '' : 'bg-indigo-50 dark:bg-indigo-950/50'}`
               : tiles
                 ? 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
@@ -103,7 +127,7 @@ function MenuList({ languages, postCount, onPick, tiles }: { languages: Language
       ))}
     </div>
   ))}
-  </>
+  </div>
 }
 
 /** Desktop: always-visible left sidebar with the site menu. */
@@ -143,7 +167,7 @@ export function GenreChips({ languages, menus }: { languages: Language[]; menus:
 
   return (
     // The switcher sits outside the scrolling chip row so its panel is not clipped
-    <div ref={ref} className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex items-center gap-2 px-4 sm:px-6 py-2 bg-gray-50/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+    <div ref={ref} className="stuck-shadow sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex items-center gap-2 px-4 sm:px-6 py-2 bg-gray-50/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
       <button
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
@@ -167,7 +191,7 @@ export function GenreChips({ languages, menus }: { languages: Language[]; menus:
       </nav>
 
       {open && (
-        <div role="dialog" aria-label={t('nav.chooseLanguage')} className="absolute inset-x-4 sm:inset-x-auto sm:start-6 sm:w-[30rem] top-full mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 shadow-xl">
+        <div role="dialog" aria-label={t('nav.chooseLanguage')} className="page-enter absolute inset-x-4 sm:inset-x-auto sm:start-6 sm:w-[30rem] top-full mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 shadow-xl">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {languages.map(l => (
               <Link
@@ -213,32 +237,39 @@ export function BottomNav({ languages, postCount }: { languages: Language[]; pos
   useEffect(() => setOpen(false), [pathname])
   const postsActive = usePostsActive(languages)
   const { t } = useI18n()
+  // Tabs are 5 equal columns. Index of the highlighted one (Posts highlights its own raised button, so no indicator there).
+  const current = open ? 4 : pathname === '/' ? 0 : lang === 'authors' ? 1 : postsActive ? 2 : lang === 'events' ? 3 : -1
 
   const tab = (active: boolean) =>
-    `flex-1 flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium ${
+    `group flex-1 flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium transition-colors ${
       active ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400'
     }`
   const icon = (d: React.ReactNode) => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden
+      className="transition-transform duration-150 group-active:scale-85">{d}</svg>
   )
 
   return (
     <div className="lg:hidden">
-      {open && (
-        <>
-          <button aria-label={t('nav.close')} onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/40" />
-          <div role="dialog" aria-label={t('nav.menu')} className="fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-3xl bg-white dark:bg-gray-900 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] shadow-2xl">
-            <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-300 dark:bg-gray-700" />
-            <MenuList languages={languages} postCount={postCount} onPick={() => setOpen(false)} tiles />
-          </div>
-        </>
-      )}
+      {/* Always mounted so the sheet can slide out as well as in; `inert` keeps it out of reach while closed */}
+      <button aria-label={t('nav.close')} tabIndex={open ? 0 : -1} aria-hidden={!open} onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} />
+      <div role="dialog" aria-label={t('nav.menu')} inert={!open}
+        className={`fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-3xl bg-white dark:bg-gray-900 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] shadow-2xl transition-[translate,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? 'translate-y-0' : 'translate-y-full invisible'}`}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-300 dark:bg-gray-700" />
+        <MenuList languages={languages} postCount={postCount} onPick={() => setOpen(false)} tiles />
+      </div>
 
       <nav aria-label={t('nav.home')} className="fixed inset-x-0 bottom-0 z-50 flex border-t border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
+        {/* Small bar on the top edge that slides to the active tab (logical inset, so it also works right-to-left) */}
+        <span aria-hidden style={{ insetInlineStart: `calc(${Math.max(current, 0) * 20 + 10}% - 1rem)` }}
+          className={`absolute top-0 h-1 w-8 rounded-b-full bg-indigo-600 dark:bg-indigo-400 transition-[inset-inline-start,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            current < 0 || current === 2 ? 'opacity-0' : 'opacity-100'}`} />
         <Link href="/" className={tab(pathname === '/' && !open)}>{icon(icons.home)}{t('nav.home')}</Link>
         <Link href="/authors/" className={tab(lang === 'authors' && !open)}>{icon(icons.authors)}{t('nav.authors')}</Link>
         <Link href="/posts/" aria-current={postsActive ? 'page' : undefined} className={`${tab(postsActive && !open)} !pt-0`}>
-          <span className={`-mt-5 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white dark:ring-gray-900 ${
+          <span className={`-mt-5 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white dark:ring-gray-900 transition-[scale,background-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-85 group-active:duration-100 ${
             postsActive && !open ? 'bg-indigo-700' : 'bg-indigo-600'
           }`}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{icons.posts}</svg>

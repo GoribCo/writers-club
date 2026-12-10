@@ -20,9 +20,9 @@ export default function AuthorsPage() {
           <Link
             key={a.slug}
             href={`/authors/${a.slug}/`}
-            className="flex items-center gap-3 rounded-3xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 p-5"
+            className="reveal group flex items-center gap-3 rounded-3xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 p-5"
           >
-            <AuthorAvatar author={a} size={56} />
+            <AuthorAvatar author={a} size={56} className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
             <div className="min-w-0">
               <div className="font-semibold text-gray-900 dark:text-white">{a.name}</div>
               <div className="text-sm text-indigo-600 dark:text-indigo-400">{[a.tagline, a.country].filter(Boolean).join(' · ')}</div>
@@ -39,9 +39,9 @@ export default function AuthorsPage() {
         <p className="mb-4 text-sm text-gray-500 dark:text-gray-400"><T k="authors.countries" n={countries.length} /></p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {countries.map(c => (
-            <div key={c.slug} className="rounded-2xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 p-4">
+            <div key={c.slug} className="reveal rounded-2xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 p-4">
               <Link href={`/countries/${c.slug}/`} className="flex items-center gap-2 group">
-                <span className="text-3xl" aria-hidden>{c.flag}</span>
+                <span className="wave inline-block text-3xl" aria-hidden>{c.flag}</span>
                 <span className="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600">{c.name}</span>
                 <span className="ms-auto text-xs text-gray-400">{c.items.length}</span>
               </Link>

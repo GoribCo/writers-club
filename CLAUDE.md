@@ -126,7 +126,7 @@ All route `generateStaticParams` are data-driven, with `dynamicParams = false`.
 - **Footer:** Authors · Collections · Events · Submit · Search.
 - **Left sidebar (lg+, every page):** fixed site menu (`MENU` in `SiteNav.tsx`): Home, Posts, Magazine, Gallery, Collections, Authors, Events · Submit, Contact, Social · FAQ, Help, Terms, Privacy. On mobile the same menu opens from the bottom bar's **Menu** tab.
 - **Language bar (all sizes, `GenreChips`):** sticky above the content on `/{lang}/…` pages only — a language switcher (keeps the genre if the other language has it), then All + genre chips.
-- **Simple text pages** (submit, contact, gallery, magazine, social, faq, help, terms, privacy): `contents/pages/{slug}.md`, each with a 4-line route `src/app/{slug}/page.tsx` using `markdownPage()` from `components/MarkdownPage.tsx`. `/posts/` lists every writing (reuses `HomeFeed`).
+- **Simple text pages** (submit, contact, gallery, magazine, social, faq, help, terms, privacy): `contents/pages/{slug}.md`, each with a 4-line route `src/app/{slug}/page.tsx` using `markdownPage()` from `components/MarkdownPage.tsx`. FAQ and Help pass `{ accordion: true }`: each `## Heading` becomes a collapsible item; FAQ adds `faqData: true` for FAQPage JSON-LD. `/posts/` lists every writing (reuses `HomeFeed`).
 
 ## Settings (top-right palette button)
 

@@ -4,6 +4,7 @@ import NextEvent from '@/components/NextEvent'
 import CollectionCard from '@/components/CollectionCard'
 import HomeFeed from '@/components/HomeFeed'
 import AuthorAvatar from '@/components/AuthorAvatar'
+import CountUp from '@/components/CountUp'
 import { T } from '@/components/I18n'
 
 const site = getSite()
@@ -27,9 +28,9 @@ export default function HomePage() {
     <div className="space-y-12">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 px-6 py-10 sm:px-10 sm:py-14 text-white shadow-xl">
-        <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-fuchsia-300/20 blur-3xl" />
-        <div className="relative max-w-2xl">
+        <div aria-hidden className="drift absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+        <div aria-hidden className="drift-slow absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-fuchsia-300/20 blur-3xl" />
+        <div className="stagger relative max-w-2xl">
           <p className="mb-3 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide backdrop-blur">
             <T k="home.kicker" university={site.university} />
           </p>
@@ -39,14 +40,14 @@ export default function HomePage() {
           <p className="mt-4 text-white/85 text-base sm:text-lg">
             <T k="home.intro" name={site.name} />
           </p>
-          <Link href="/posts/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-indigo-700 shadow-lg transition hover:bg-indigo-50 hover:shadow-xl">
+          <Link href="/posts/" className="group mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-indigo-700 shadow-lg transition hover:bg-indigo-50 hover:shadow-xl active:scale-95">
             <T k="home.startReading" />
-            <span aria-hidden className="rtl:rotate-180">→</span>
+            <span aria-hidden className="rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">→</span>
           </Link>
           <div className="mt-8 flex gap-8">
             {stats.map(s => (
               <div key={s.label}>
-                <div className="text-3xl font-extrabold">{s.n}</div>
+                <div className="text-3xl font-extrabold"><CountUp n={s.n} /></div>
                 <div className="text-xs uppercase tracking-wider text-white/70"><T k={s.label} /></div>
               </div>
             ))}
@@ -92,7 +93,7 @@ export default function HomePage() {
           {authors.map(a => (
             <Link key={a.slug} href={`/authors/${a.slug}/`}
               className="group w-36 shrink-0 rounded-3xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 p-4 text-center hover:shadow-lg hover:-translate-y-0.5 transition-all">
-              <AuthorAvatar author={a} size={64} className="mx-auto ring-4 ring-white dark:ring-gray-800" />
+              <AuthorAvatar author={a} size={64} className="mx-auto ring-4 ring-white dark:ring-gray-800 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
               <div className="mt-3 truncate text-sm font-bold text-gray-900 dark:text-white group-hover:text-indigo-600">{a.name}</div>
               <div className="truncate text-xs text-gray-500 dark:text-gray-400">{a.country}</div>
             </Link>
@@ -117,8 +118,8 @@ export default function HomePage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {languages.map(l => (
             <Link key={l.code} href={`/${l.code}/`} lang={l.code}
-              className="flex items-center gap-3 rounded-2xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 p-4 hover:ring-indigo-400 transition">
-              <span className="text-3xl" aria-hidden>{l.flag}</span>
+              className="reveal group flex items-center gap-3 rounded-2xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 p-4 hover:ring-indigo-400 transition">
+              <span className="wave inline-block text-3xl" aria-hidden>{l.flag}</span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-gray-900 dark:text-white">{l.nativeName}</span>
                 <span className="block text-xs text-gray-400"><T k="count.writings" n={getWritings(l.code).length} /></span>
