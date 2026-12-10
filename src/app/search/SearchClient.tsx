@@ -6,6 +6,7 @@ import WritingCard from '@/components/WritingCard'
 import AuthorAvatar from '@/components/AuthorAvatar'
 import { useI18n } from '@/components/I18n'
 import type { Language, Writing } from '@/lib/types'
+import PageHeader from '@/components/PageHeader'
 
 type AuthorHit = { slug: string; name: string; country: string; tagline: string; photo: string }
 
@@ -23,8 +24,8 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
     : []
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t('search.title')}</h1>
+    <div>
+      <PageHeader title={t('search.title')} />
       <input
         type="search"
         value={query}
@@ -32,7 +33,7 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
         placeholder={t('search.placeholder')}
         aria-label={t('search.title')}
         autoFocus
-        className="w-full px-4 py-3 mb-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="w-full max-w-2xl px-4 py-3 mb-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
       {authorHits.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-3">

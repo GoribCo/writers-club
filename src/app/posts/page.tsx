@@ -3,6 +3,7 @@ import { getAllGenres, getAllWritings, getCountries, getLanguages, groupTranslat
 import HomeFeed from '@/components/HomeFeed'
 import { T } from '@/components/I18n'
 import { markdownPage } from '@/components/MarkdownPage'
+import PageHeader from '@/components/PageHeader'
 
 export const dynamic = 'force-static'
 export const metadata: Metadata = markdownPage('posts').generateMetadata()
@@ -16,8 +17,8 @@ export default function PostsPage() {
   const all = writings.map(w => ({ writing: w, langs: langsOf[`${w.genre}/${w.slug}`] ?? [w.lang] }))
   const countries = getCountries().map(c => ({ slug: c.slug, name: c.name, flag: c.flag }))
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white"><T k="menu.posts" /></h1>
+    <div>
+      <PageHeader title={<T k="menu.posts" />} />
       <HomeFeed items={items} genres={getAllGenres()} languages={getLanguages()} filters={{ all, countries }} />
     </div>
   )

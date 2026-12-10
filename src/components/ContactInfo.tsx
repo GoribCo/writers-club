@@ -10,7 +10,7 @@ export default function ContactInfo() {
   const { email, instagram, instagramHandle, meetingPlace: place, meetingAddress: address } = getSite()
   const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
   return (
-    <div className="max-w-2xl mx-auto grid gap-4 sm:grid-cols-2">
+    <div className="max-w-2xl grid gap-4 sm:grid-cols-2">
       <a href={`mailto:${email}`} className={`${card} hover:ring-indigo-400`}>
         <p className={label}>✉️ <T k="contact.email" /></p>
         <p className="mt-1 break-all font-semibold text-indigo-600 dark:text-indigo-400">{email}</p>

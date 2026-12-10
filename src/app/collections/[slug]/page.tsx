@@ -28,7 +28,7 @@ export default async function CollectionPage({ params }: { params: Promise<Param
   if (!c) notFound()
   const byCode = Object.fromEntries(getLanguages().map(l => [l.code, l]))
   return (
-    <div className="max-w-5xl mx-auto">
+    <div>
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'Collection', name: c.title, description: c.description,
         url: absUrl(`/collections/${slug}/`),

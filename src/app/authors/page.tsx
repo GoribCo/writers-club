@@ -4,6 +4,7 @@ import { getAuthors, getCountries, getLanguages } from '@/lib/content'
 import AuthorAvatar from '@/components/AuthorAvatar'
 import { T } from '@/components/I18n'
 import { markdownPage } from '@/components/MarkdownPage'
+import PageHeader from '@/components/PageHeader'
 
 export const dynamic = 'force-static'
 export const metadata: Metadata = markdownPage('authors').generateMetadata()
@@ -13,8 +14,8 @@ export default function AuthorsPage() {
   const authors = getAuthors()
   const countries = getCountries()
   return (
-    <div className="max-w-5xl mx-auto">
-      <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-6"><T k="authors.title" /></h1>
+    <div>
+      <PageHeader title={<T k="authors.title" />} />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {authors.map(a => (
           <Link

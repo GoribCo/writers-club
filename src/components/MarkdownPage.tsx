@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { getPage } from '@/lib/content'
 import JsonLd from './JsonLd'
+import PageHeader, { READING } from './PageHeader'
 
 /** Split Markdown at its `## ` headings: the text before the first one, then one {q, a} per heading. */
 function sections(body: string) {
@@ -33,10 +34,9 @@ export function markdownPage(slug: string, Extra?: (() => React.ReactNode) | nul
       </ReactMarkdown>
       const faq = accordion ? sections(p.body) : null
       return (
-        <div className="space-y-10">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">{p.title}</h1>
-          {p.description && <p className="mb-8 text-lg text-gray-500 dark:text-gray-400">{p.description}</p>}
+        <div>
+        <PageHeader title={p.title} intro={p.description} />
+        <div className={READING}>
           {faq ? <>
             {faq.intro.trim() && <div className="prose max-w-none mb-6">{md(faq.intro)}</div>}
             {faqData && <JsonLd data={{
@@ -56,7 +56,7 @@ export function markdownPage(slug: string, Extra?: (() => React.ReactNode) | nul
             </div>
           </> : <div className="prose max-w-none">{md(p.body)}</div>}
         </div>
-        {Extra && <Extra />}
+        {Extra && <div className="mt-10"><Extra /></div>}
         </div>
       )
     },

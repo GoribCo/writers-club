@@ -56,7 +56,7 @@ export default async function WritingPage({ params }: { params: Promise<Params> 
   const collection = w.collection ? getCollections().find(c => c.slug === w.collection) : undefined
 
   return (
-    <article className="max-w-2xl mx-auto">
+    <article className="max-w-2xl">
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'Article',

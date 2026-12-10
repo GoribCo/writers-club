@@ -46,7 +46,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
   ]
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',

@@ -5,6 +5,7 @@ import JsonLd from '@/components/JsonLd'
 import { T } from '@/components/I18n'
 import { absUrl } from '@/lib/url'
 import { markdownPage } from '@/components/MarkdownPage'
+import PageHeader from '@/components/PageHeader'
 
 const site = getSite()
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = markdownPage('events').generateMetadata()
 export default function EventsPage() {
   const events = getEvents()
   return (
-    <div className="max-w-3xl mx-auto">
+    <div>
       <JsonLd data={events.map(e => ({
         '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.description,
         startDate: e.date, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -22,9 +23,9 @@ export default function EventsPage() {
         organizer: { '@type': 'Organization', name: site.name, url: absUrl('/') },
         url: absUrl(`/events/#${e.slug}`),
       }))} />
-      <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white"><T k="events.title" /></h1>
-      <p className="mb-8 text-gray-500 dark:text-gray-400"><T k="events.intro" /></p>
-      <EventList events={events} />
+      <PageHeader title={<T k="events.title" />} intro={<T k="events.intro" />} />
+      {/* Event cards read best at a text width */}
+      <div className="max-w-3xl"><EventList events={events} /></div>
     </div>
   )
 }

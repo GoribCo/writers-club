@@ -128,6 +128,11 @@ All route `generateStaticParams` are data-driven, with `dynamicParams = false`.
 - **Language bar (all sizes, `GenreChips`):** sticky above the content on `/{lang}/…` pages only — a language switcher (keeps the genre if the other language has it), then All + genre chips.
 - **Simple text pages** (submit, contact, gallery, magazine, social, faq, help, terms, privacy): `contents/pages/{slug}.md`, each with a 4-line route `src/app/{slug}/page.tsx` using `markdownPage()` from `components/MarkdownPage.tsx`. FAQ and Help pass `{ accordion: true }`: each `## Heading` becomes a collapsible item; FAQ adds `faqData: true` for FAQPage JSON-LD. `/posts/` lists every writing (reuses `HomeFeed` with `filters`): Language, Country and genre filters combine in the browser and sit in the address (`?genre=&lang=&country=`); a language filter shows that language's version of each writing.
 
+## Page layout
+
+- Every page starts with `<PageHeader title kicker? intro? />` (`components/PageHeader.tsx`): same title size, position and spacing everywhere. Banner pages (home, author, collection) keep their own hero instead.
+- Pages use the full content column (no centred `max-w-* mx-auto` wrappers). Long text is capped with `READING` (max-w-2xl), left-aligned, so it lines up with the title. Card grids: `grid gap-5 sm:grid-cols-2 lg:grid-cols-3`.
+
 ## Settings (top-right palette button)
 
 - `SettingsMenu.tsx` popover: **Theme** (System/Light/Dark), **Font size** (Small/Medium/Large → root font-size 15/16/18px, everything is rem), **Language** (site language).
