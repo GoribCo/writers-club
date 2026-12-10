@@ -14,10 +14,11 @@ function useSegments() {
   return { lang, genre }
 }
 
-const pill = (active: boolean) =>
-  `shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,scale] active:scale-95 ${
+// `slid`: the sliding indicator paints the active background, so the chip itself stays transparent
+const pill = (active: boolean, slid = false) =>
+  `relative shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[color,background-color,scale] active:scale-95 ${
     active
-      ? 'bg-indigo-600 text-white'
+      ? `text-white ${slid ? '' : 'bg-indigo-600'}`
       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
   }`
 
@@ -161,6 +162,26 @@ export function GenreChips({ languages, menus }: { languages: Language[]; menus:
     return () => { document.removeEventListener('mousedown', onClick); document.removeEventListener('keydown', onKey) }
   }, [open])
 
+  // Indigo pill that slides to the active genre chip (the bar stays mounted between pages, so it animates)
+  const chipsRef = useRef<HTMLElement>(null)
+  const chipRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const [mark, setMark] = useState<{ left: number; width: number } | null>(null)
+  useLayoutEffect(() => {
+    const nav = chipsRef.current
+    if (!nav) return setMark(null)
+    const measure = () => {
+      const el = chipRefs.current[genre]
+      setMark(el ? { left: el.offsetLeft, width: el.offsetWidth } : null)
+    }
+    measure()
+    // Keep the active chip in sight on narrow screens
+    const el = chipRefs.current[genre]
+    if (el) nav.scrollTo({ left: el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' })
+    const ro = new ResizeObserver(measure) // font size / site language change the chip widths
+    ro.observe(nav)
+    return () => ro.disconnect()
+  }, [lang, genre, menus])
+
   const language = languages.find(l => l.code === lang)
   if (!language) return null
   const hrefIn = (code: string) => (genre && menus[code]?.some(g => g.slug === genre) ? `/${code}/${genre}/` : `/${code}/`)
@@ -181,10 +202,14 @@ export function GenreChips({ languages, menus }: { languages: Language[]; menus:
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       <span aria-hidden className="h-5 w-px shrink-0 bg-gray-300 dark:bg-gray-700" />
-      <nav aria-label="Genres" lang={lang} className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
-        <Link href={`/${lang}/`} className={pill(!genre)}>{t('feed.all')}</Link>
+      <nav ref={chipsRef} aria-label="Genres" lang={lang} className="relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+        {mark && (
+          <span aria-hidden style={{ left: mark.left, width: mark.width }}
+            className="absolute inset-y-0 rounded-full bg-indigo-600 shadow-md shadow-indigo-600/30 transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+        )}
+        <Link ref={el => { chipRefs.current[''] = el }} href={`/${lang}/`} className={pill(!genre, !!mark)}>{t('feed.all')}</Link>
         {(menus[lang] ?? []).map(g => (
-          <Link key={g.slug} href={`/${lang}/${g.slug}/`} className={pill(g.slug === genre)}>
+          <Link key={g.slug} ref={el => { chipRefs.current[g.slug] = el }} href={`/${lang}/${g.slug}/`} className={pill(g.slug === genre, !!mark)}>
             <span aria-hidden>{g.icon}</span>{g.label}
           </Link>
         ))}

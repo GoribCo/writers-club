@@ -221,6 +221,21 @@ dialog.lightbox[open]::backdrop { animation: fade-in 0.3s ease-out; background: 
 }
 .accordion[open]::details-content { height: auto; }
 
+/* Page-loading bar (NavProgress): creeps towards 85% while waiting, then completes and fades */
+@keyframes nav-trickle { from { width: 0; } to { width: 85%; } }
+@keyframes nav-show { from { opacity: 0; } to { opacity: 1; } }
+.nav-progress.loading {
+  animation: nav-trickle 10s cubic-bezier(0.1, 0.8, 0.2, 1) forwards, nav-show 0.2s 0.15s both;
+}
+.nav-progress.done {
+  width: 100%;
+  opacity: 0;
+  transition: width 0.2s ease-out, opacity 0.3s 0.15s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress.loading { animation: nav-show 0.01ms 0.15s both; width: 85%; }
+}
+
 /* Respect the visitor's "reduce motion" setting: no movement anywhere */
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
