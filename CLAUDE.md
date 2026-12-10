@@ -38,7 +38,7 @@ src/
     search/                         # Client-side search over all writings
     authors/page.tsx                # All authors + "Where we come from" (by country)
     tags/[tag]/                     # Writings with a theme tag
-    countries/[country]/            # Writings by authors from one country (getCountries(); linked from authors, author pages, /posts/)
+    countries/[country]/            # Writings by authors from one country (getCountries(); linked from authors and author pages)
     collections/, collections/[slug]/  # Themed collections / anthologies
     events/                         # Meetings (upcoming/past decided in the browser)
     submit/                         # Renders contents/pages/submit.md
@@ -121,12 +121,17 @@ All route `generateStaticParams` are data-driven, with `dynamicParams = false`.
 
 ## Navigation
 
-- **Top bar:** logo, search (lg+), settings (theme / font size / site language). No reading-language picker: languages are linked from the home page's languages section and the top of `/posts/`; each writing has "Also in".
+- **Top bar:** logo, search (lg+), settings (theme / font size / site language). No reading-language picker: languages are linked from the home page's languages section; each writing has "Also in".
 - **Bottom tab bar (below lg):** Home · Authors · **Posts** (raised centre button) · Events · Menu (sheet: search link + the rest of the site menu as 3-column tiles; items already in the bar are left out). Safe-area aware (`viewportFit: 'cover'`).
 - **Footer:** Authors · Collections · Events · Submit · Search.
 - **Left sidebar (lg+, every page):** fixed site menu (`MENU` in `SiteNav.tsx`): Home, Posts, Magazine, Gallery, Collections, Authors, Events · Submit, Contact, Social · FAQ, Help, Terms, Privacy. On mobile the same menu opens from the bottom bar's **Menu** tab.
 - **Language bar (all sizes, `GenreChips`):** sticky above the content on `/{lang}/…` pages only — a language switcher (keeps the genre if the other language has it), then All + genre chips.
-- **Simple text pages** (submit, contact, gallery, magazine, social, faq, help, terms, privacy): `contents/pages/{slug}.md`, each with a 4-line route `src/app/{slug}/page.tsx` using `markdownPage()` from `components/MarkdownPage.tsx`. `/posts/` lists every writing (reuses `HomeFeed`).
+- **Simple text pages** (submit, contact, gallery, magazine, social, faq, help, terms, privacy): `contents/pages/{slug}.md`, each with a 4-line route `src/app/{slug}/page.tsx` using `markdownPage()` from `components/MarkdownPage.tsx`. FAQ and Help pass `{ accordion: true }`: each `## Heading` becomes a collapsible item; FAQ adds `faqData: true` for FAQPage JSON-LD. `/posts/` lists every writing (reuses `HomeFeed` with `filters`): Language, Country and genre filters combine in the browser and sit in the address (`?genre=&lang=&country=`); a language filter shows that language's version of each writing.
+
+## Page layout
+
+- Every page starts with `<PageHeader title kicker? intro? />` (`components/PageHeader.tsx`): same title size, position and spacing everywhere. Banner pages (home, author, collection) keep their own hero instead.
+- Pages use the full content column (no centred `max-w-* mx-auto` wrappers). Only running text (`.prose` paragraphs, a writing's body) is capped with `READING` (max-w-2xl), left-aligned; cards, lists, accordions, forms and grids are full width. Card grids: `grid gap-5 sm:grid-cols-2 lg:grid-cols-3`.
 
 ## Settings (top-right palette button)
 

@@ -6,6 +6,7 @@ import WritingCard from '@/components/WritingCard'
 import AuthorAvatar from '@/components/AuthorAvatar'
 import { useI18n } from '@/components/I18n'
 import type { Language, Writing } from '@/lib/types'
+import PageHeader from '@/components/PageHeader'
 
 type AuthorHit = { slug: string; name: string; country: string; tagline: string; photo: string }
 
@@ -23,8 +24,8 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
     : []
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t('search.title')}</h1>
+    <div>
+      <PageHeader title={t('search.title')} />
       <input
         type="search"
         value={query}
@@ -38,7 +39,7 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
         <div className="mb-6 flex flex-wrap gap-3">
           {authorHits.map(a => (
             <Link key={a.slug} href={`/authors/${a.slug}/`}
-              className="flex items-center gap-3 rounded-2xl bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700 p-3 pr-5 hover:ring-indigo-400">
+              className="page-enter flex items-center gap-3 rounded-2xl bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700 p-3 pr-5 hover:ring-indigo-400">
               <AuthorAvatar author={a} size={40} />
               <span>
                 <span className="block font-semibold text-gray-900 dark:text-white">{a.name}</span>
@@ -50,7 +51,8 @@ export default function SearchClient({ index, authors, languages }: { index: Wri
       )}
       {q && <p className="text-xs text-gray-400 mb-2">{t('search.results', { n: results.length })}</p>}
       <div className="grid gap-5 sm:grid-cols-2">
-        {results.map(w => <WritingCard key={w.url} writing={w} languages={[byCode[w.lang]]} />)}
+        {/* Each card animates only when it first appears, so typing doesn't flash the whole list */}
+        {results.map(w => <div key={w.url} className="page-enter"><WritingCard writing={w} languages={[byCode[w.lang]]} /></div>)}
       </div>
     </div>
   )

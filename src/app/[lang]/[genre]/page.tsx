@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getGenres, getLanguage, getLanguages, getWritings } from '@/lib/content'
 import WritingCard from '@/components/WritingCard'
+import PageHeader from '@/components/PageHeader'
 
 export const dynamicParams = false
 
@@ -25,10 +26,8 @@ export default async function GenrePage({ params }: { params: Promise<Params> })
 
   return (
     <div lang={lang} dir={language.dir ?? 'ltr'}>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-        <span aria-hidden>{g.icon}</span> {g.label}
-      </h1>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <PageHeader kicker={<><span aria-hidden>{language.flag}</span> {language.nativeName}</>} title={<><span aria-hidden>{g.icon}</span> {g.label}</>} />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {getWritings(lang, genre).map(w => <WritingCard key={w.url} writing={w} />)}
       </div>
     </div>

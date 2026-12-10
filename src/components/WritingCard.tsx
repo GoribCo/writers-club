@@ -15,13 +15,16 @@ const covers: Record<string, string> = {
 export const genreCover = (genre: string) =>
   covers[genre] ?? 'from-slate-200 to-slate-300 dark:from-slate-800 dark:to-slate-700'
 
-/** Pass `languages` to show which languages the writing is available in (mixed-language lists). */
-export default function WritingCard({ writing: w, languages, featured = false }:
-  { writing: Writing; languages?: Language[]; featured?: boolean }) {
+/**
+ * Pass `languages` to show which languages the writing is available in (mixed-language lists).
+ * `onLanguage` / `onCountry` (filterable lists): the flags and the country filter the list instead of opening a page.
+ */
+export default function WritingCard({ writing: w, languages, featured = false, onLanguage, onCountry }:
+  { writing: Writing; languages?: Language[]; featured?: boolean; onLanguage?: (code: string) => void; onCountry?: (slug: string) => void }) {
   return (
     <article
       lang={w.lang}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 ${featured ? 'md:flex-row' : ''}`}
+      className={`reveal group relative flex flex-col overflow-hidden rounded-3xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200/70 dark:ring-gray-700/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 ${featured ? 'md:flex-row' : ''}`}
     >
       <div className={`relative bg-gradient-to-br ${genreCover(w.genre)} flex items-center justify-center overflow-hidden ${featured ? 'h-48 md:h-auto md:w-2/5' : 'h-32'}`}>
         {w.cover
@@ -31,9 +34,19 @@ export default function WritingCard({ writing: w, languages, featured = false }:
           {w.genreLabel}
         </span>
         {languages && languages.length > 0 && (
-          <span className="absolute top-3 end-3 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur px-2 py-1 text-xs" title={languages.map(l => l.name).join(', ')}>
-            {languages.map(l => l.flag).join(' ')}
-          </span>
+          onLanguage ? (
+            // Above the card's stretched link (z-10), one button per language
+            <span className="absolute top-3 end-3 z-10 flex rounded-full bg-white/80 dark:bg-black/40 backdrop-blur px-1 py-0.5 text-xs">
+              {languages.map(l => (
+                <button key={l.code} type="button" onClick={() => onLanguage(l.code)} title={l.name} aria-label={l.name}
+                  className="rounded-full px-1 py-0.5 transition-transform hover:scale-125 active:scale-95">{l.flag}</button>
+              ))}
+            </span>
+          ) : (
+            <span className="absolute top-3 end-3 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur px-2 py-1 text-xs" title={languages.map(l => l.name).join(', ')}>
+              {languages.map(l => l.flag).join(' ')}
+            </span>
+          )
         )}
       </div>
       <div className={`flex flex-1 flex-col p-5 ${featured ? 'md:p-8 md:justify-center' : ''}`}>
@@ -49,7 +62,9 @@ export default function WritingCard({ writing: w, languages, featured = false }:
           <AuthorAvatar author={{ name: w.author }} size={28} />
           <span className="min-w-0 truncate">
             <span className="font-semibold text-gray-800 dark:text-gray-200">{w.author}</span>
-            {w.country && <> · <Link href={`/countries/${w.countrySlug}/`} className="relative z-10 hover:text-indigo-600 hover:underline">{w.country}</Link></>}
+            {w.country && <> · {onCountry
+              ? <button type="button" onClick={() => onCountry(w.countrySlug)} className="relative z-10 hover:text-indigo-600 hover:underline">{w.country}</button>
+              : <Link href={`/countries/${w.countrySlug}/`} className="relative z-10 hover:text-indigo-600 hover:underline">{w.country}</Link>}</>}
           </span>
           <span className="ms-auto shrink-0"><LocaleDate date={w.date} /> · <T k="card.min" n={w.minutes} /></span>
         </div>

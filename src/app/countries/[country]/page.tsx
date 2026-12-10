@@ -5,6 +5,7 @@ import { getCountries, getLanguages } from '@/lib/content'
 import WritingCard from '@/components/WritingCard'
 import AuthorAvatar from '@/components/AuthorAvatar'
 import { T } from '@/components/I18n'
+import PageHeader from '@/components/PageHeader'
 
 export const dynamicParams = false
 
@@ -27,11 +28,9 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
   if (!c) notFound()
   const byCode = Object.fromEntries(getLanguages().map(l => [l.code, l]))
   return (
-    <div className="max-w-5xl mx-auto">
-      <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400"><T k="countries.title" /></p>
-      <h1 className="mb-4 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-        <span aria-hidden>{c.flag}</span><T k="country.writingsFrom" country={c.name} />
-      </h1>
+    <div>
+      <PageHeader className="!mb-4" kicker={<T k="countries.title" />}
+        title={<><span aria-hidden className="pop-in inline-block me-3">{c.flag}</span><T k="country.writingsFrom" country={c.name} /></>} />
       <div className="mb-8 flex flex-wrap gap-3">
         {c.authors.map(a => (
           <Link key={a.slug} href={`/authors/${a.slug}/`} className="flex items-center gap-2 rounded-full bg-white dark:bg-gray-800/80 py-1 ps-1 pe-3 ring-1 ring-gray-200 dark:ring-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:ring-indigo-400">

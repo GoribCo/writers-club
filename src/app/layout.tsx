@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
+import NavProgress from '@/components/NavProgress'
 import './globals.css'
 import ThemeProvider from '@/components/ThemeProvider'
 import { TopNav, SiteMenu, GenreChips, BottomNav } from '@/components/SiteNav'
@@ -117,6 +118,7 @@ export default function RootLayout({
         <I18nProvider dicts={getUiDictionaries()}>
           <GoogleAnalytics />
           <ServiceWorkerRegistrar />
+          <NavProgress />
           <TopNav languages={languages} siteName={site.name} />
           {/* Desktop: site menu sidebar left of content. Genre chips above content on language pages. */}
           <div className="max-w-6xl mx-auto lg:flex lg:items-start">

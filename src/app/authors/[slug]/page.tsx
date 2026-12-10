@@ -9,6 +9,7 @@ import WritingCard from '@/components/WritingCard'
 import JsonLd from '@/components/JsonLd'
 import { T } from '@/components/I18n'
 import { absAsset, absUrl } from '@/lib/url'
+import { READING } from '@/components/PageHeader'
 
 const site = getSite()
 
@@ -46,7 +47,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
   ]
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
@@ -69,12 +70,12 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
       {/* Profile header */}
       <section className={`${card} overflow-hidden mb-8`}>
         <div className="relative h-36 sm:h-48 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500">
-          <div aria-hidden className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+          <div aria-hidden className="drift absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         </div>
         <div className="px-5 sm:px-8 pb-6">
           <div className="relative -mt-14 sm:-mt-16 flex flex-col gap-3">
-            <AuthorAvatar author={a} size={112} className="ring-4 ring-white dark:ring-gray-800 shadow-lg" />
-            <div dir="auto" className="min-w-0">
+            <AuthorAvatar author={a} size={112} className="pop-in ring-4 ring-white dark:ring-gray-800 shadow-lg" />
+            <div dir="auto" className="stagger min-w-0">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">{a.name}</h1>
               {a.tagline && <p className="mt-1 text-gray-600 dark:text-gray-300">{a.tagline}</p>}
               {a.country && <Link href={`/countries/${slugify(a.country)}/`} className="mt-1 inline-block text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">{a.flag || '📍'} {a.country}</Link>}
@@ -108,7 +109,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           {a.about && (
             <section className={`${card} p-6 sm:p-8`}>
               <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-white"><T k="author.about" /></h2>
-              <div dir="auto" className="prose writing max-w-none text-gray-700 dark:text-gray-300">
+              <div dir="auto" className={`prose writing ${READING} text-gray-700 dark:text-gray-300`}>
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{a.about}</ReactMarkdown>
               </div>
             </section>

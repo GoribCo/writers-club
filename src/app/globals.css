@@ -115,3 +115,135 @@
     font-size: 1.0625rem;
   }
 }
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Only opacity/transform. Fill mode is `backwards` on purpose: once an animation ends
+   no transform is left on the element (a leftover transform would trap position:fixed children). */
+
+/* Full page loads (cross-document) fade between pages in supporting browsers */
+@view-transition { navigation: auto; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(0.5rem); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.98); }
+}
+
+/* Every page enters softly (applied by src/app/template.tsx, which re-mounts on each navigation) */
+.page-enter {
+  animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Cards rise in as they scroll into view. No JS: scroll-driven animation;
+   browsers without it simply show the cards. Cards already on screen are shown at once. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+@keyframes float {
+  50% { transform: translate(0.75rem, -1rem) scale(1.08); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.85); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes wave {
+  25% { transform: rotate(-14deg) scale(1.15); }
+  75% { transform: rotate(10deg) scale(1.15); }
+}
+@keyframes stuck-shadow {
+  to { box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.35); }
+}
+
+/* Children enter one after another (hero lines, header parts, chips) */
+.stagger > * { animation: page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 80ms; }
+.stagger > :nth-child(3) { animation-delay: 160ms; }
+.stagger > :nth-child(4) { animation-delay: 240ms; }
+.stagger > :nth-child(5) { animation-delay: 320ms; }
+.stagger > :nth-child(n+6) { animation-delay: 400ms; }
+.stagger-pop > * { animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.stagger-pop > :nth-child(2) { animation-delay: 50ms; }
+.stagger-pop > :nth-child(3) { animation-delay: 100ms; }
+.stagger-pop > :nth-child(4) { animation-delay: 150ms; }
+.stagger-pop > :nth-child(5) { animation-delay: 200ms; }
+.stagger-pop > :nth-child(n+6) { animation-delay: 250ms; }
+
+/* Decorative blurred circles drift slowly (hero, author banner) */
+.drift { animation: float 12s ease-in-out infinite; }
+.drift-slow { animation: float 16s ease-in-out -6s infinite reverse; }
+
+.pop-in { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards; }
+
+/* Cover image settles from a slight zoom */
+@keyframes settle { from { opacity: 0; transform: scale(1.06); } }
+.settle { animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Flag waves when its card is hovered */
+.group:hover .wave { animation: wave 0.7s ease-in-out; }
+
+/* Gallery lightbox: picture zooms open, backdrop fades */
+@keyframes zoom-open { from { opacity: 0; transform: scale(0.9); } }
+dialog.lightbox[open] { animation: zoom-open 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+dialog.lightbox[open]::backdrop { animation: fade-in 0.3s ease-out; background: rgb(0 0 0 / 0.85); }
+
+@supports (animation-timeline: scroll()) {
+  /* Sticky language/genre bar gets a shadow once the page scrolls under it */
+  .stuck-shadow {
+    animation: stuck-shadow linear both;
+    animation-timeline: scroll();
+    animation-range: 0 4rem;
+  }
+}
+@supports (animation-timeline: view()) {
+  /* Poems: stanzas fade in as they scroll into view */
+  .stanzas p {
+    animation: fade-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/* FAQ accordion: answers open and close smoothly where the browser can animate to height:auto;
+   elsewhere they simply open */
+.accordion { interpolate-size: allow-keywords; }
+.accordion::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.35s allow-discrete;
+}
+.accordion[open]::details-content { height: auto; }
+
+/* Page-loading bar (NavProgress): creeps towards 85% while waiting, then completes and fades */
+@keyframes nav-trickle { from { width: 0; } to { width: 85%; } }
+@keyframes nav-show { from { opacity: 0; } to { opacity: 1; } }
+.nav-progress.loading {
+  animation: nav-trickle 10s cubic-bezier(0.1, 0.8, 0.2, 1) forwards, nav-show 0.2s 0.15s both;
+}
+.nav-progress.done {
+  width: 100%;
+  opacity: 0;
+  transition: width 0.2s ease-out, opacity 0.3s 0.15s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress.loading { animation: nav-show 0.01ms 0.15s both; width: 85%; }
+}
+
+/* Respect the visitor's "reduce motion" setting: no movement anywhere */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timeline: auto !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

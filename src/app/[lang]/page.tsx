@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getLanguage, getLanguages, getWritings } from '@/lib/content'
 import WritingCard from '@/components/WritingCard'
+import PageHeader from '@/components/PageHeader'
 
 export const dynamicParams = false
 
@@ -24,10 +25,8 @@ export default async function LanguagePage({ params }: { params: Promise<Params>
 
   return (
     <div lang={lang} dir={language.dir ?? 'ltr'}>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-        <span aria-hidden>{language.flag}</span> {language.nativeName}
-      </h1>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <PageHeader title={<><span aria-hidden>{language.flag}</span> {language.nativeName}</>} />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {getWritings(lang).map(w => <WritingCard key={w.url} writing={w} />)}
       </div>
     </div>
